@@ -133,8 +133,11 @@ class NeewerInstance:
         return payload + bytes([sum(payload) & 0xFF])
 
     def _power_command(self, turn_on: bool) -> bytes:
+        # The primary on/off path in NeewerLite-Python sends 0x01 for on and
+        # 0x02 for off (0x00 is used by a secondary helper but does not reliably
+        # turn Infinity lights off).
         return self._with_checksum(
-            bytes([0x78, 0x8D, 0x08]) + self._mac_bytes + bytes([0x81, 0x01 if turn_on else 0x00])
+            bytes([0x78, 0x8D, 0x08]) + self._mac_bytes + bytes([0x81, 0x01 if turn_on else 0x02])
         )
 
     def _cct_command(self, brightness_pct: int, temp_byte: int, gm: int = GM_NEUTRAL) -> bytes:

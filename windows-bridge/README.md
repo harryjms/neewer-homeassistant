@@ -99,9 +99,43 @@ curl http://<windows-pc-ip>:8787/api/status
 curl -X POST http://<windows-pc-ip>:8787/api/power -H "Content-Type: application/json" -d "{\"on\": true}"
 ```
 
-Press `Ctrl+C` to stop, then set it up as a service.
+Press `Ctrl+C` to stop, then set it up to run in the background. Pick **one** of
+the two options below — **4A (Task Scheduler, no extra tools)** or **4B (NSSM
+service)**.
 
-## 4. Run as a Windows service (NSSM)
+## 4A. Run in the background with Task Scheduler (no NSSM)
+
+The simplest option — uses only built-in Windows tools. It registers a task that
+starts the bridge hidden at logon and restarts it if it stops. Because it runs
+inside your user session, Bluetooth works reliably.
+
+> **Set a log file first.** Task Scheduler does not capture console output, so in
+> `config.ini` set `[logging] file = logs\bridge.log` to be able to see what the
+> bridge is doing.
+
+> **Runs at logon**, so the PC must log in automatically (or have someone logged
+> in) for the light to be controllable.
+
+```powershell
+# In this folder:
+
+# From the standalone exe:
+.\install-task.ps1 -Exe "C:\NeewerBridge\neewer-bridge.exe"
+
+# ...or from the Python script:
+.\install-task.ps1
+```
+
+Manage it with:
+
+```powershell
+Get-ScheduledTask -TaskName NeewerBridge
+Stop-ScheduledTask -TaskName NeewerBridge
+Start-ScheduledTask -TaskName NeewerBridge
+.\uninstall-task.ps1
+```
+
+## 4B. Run as a Windows service (NSSM)
 
 > **Bluetooth + services caveat:** Windows Bluetooth LE usually does **not**
 > work under the default *Local System* service account. Run the service as a

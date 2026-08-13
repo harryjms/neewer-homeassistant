@@ -38,6 +38,7 @@ import asyncio
 import configparser
 import logging
 import sys
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from aiohttp import web
@@ -337,10 +338,39 @@ def load_config(path: Path) -> configparser.ConfigParser:
     config = configparser.ConfigParser()
     config["light"] = {"address": ""}
     config["server"] = {"host": "0.0.0.0", "port": "8787", "api_key": ""}
-    config["logging"] = {"level": "INFO"}
+    config["logging"] = {"level": "INFO", "file": ""}
     if path.exists():
         config.read(path)
     return config
+
+
+def setup_logging(level_name: str, log_file: str, app_dir: Path) -> None:
+    """Configure logging to the console and, optionally, a rotating file.
+
+    Task Scheduler (unlike NSSM) does not capture the app's console output, so a
+    log file is the only way to see what the bridge is doing when it runs
+    hidden in the background. Set ``[logging] file`` in config.ini to enable it.
+    """
+    level = getattr(logging, level_name.upper(), logging.INFO)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    root = logging.getLogger()
+    root.setLevel(level)
+
+    console = logging.StreamHandler()
+    console.setFormatter(fmt)
+    root.addHandler(console)
+
+    if log_file.strip():
+        path = Path(log_file)
+        if not path.is_absolute():
+            path = app_dir / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        file_handler = RotatingFileHandler(
+            path, maxBytes=1_048_576, backupCount=3, encoding="utf-8"
+        )
+        file_handler.setFormatter(fmt)
+        root.addHandler(file_handler)
 
 
 def _app_dir() -> Path:
@@ -373,9 +403,10 @@ def main() -> None:
         return
 
     config = load_config(args.config)
-    logging.basicConfig(
-        level=getattr(logging, config["logging"]["level"].upper(), logging.INFO),
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    setup_logging(
+        config["logging"]["level"],
+        config["logging"].get("file", ""),
+        args.config.parent,
     )
 
     address = args.address or config["light"]["address"].strip()

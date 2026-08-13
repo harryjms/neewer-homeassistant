@@ -21,19 +21,30 @@ You can run the bridge two ways. Pick one:
 - **A — Standalone `.exe`** (no Python on the target PC). See step 1A.
 - **B — Python script** (simplest if Python is already installed). See step 1B.
 
-## 1A. Build a standalone exe (optional)
+## 1A. Get a standalone exe
 
-On any machine with Python, from this `windows-bridge` folder:
+You have two ways to obtain `neewer-bridge.exe`:
+
+**Download a prebuilt exe (easiest).** Every push to `main` builds the exe on a
+Windows runner via GitHub Actions:
+
+- For a tagged release (`v*`), download `neewer-bridge.exe` from the
+  [Releases](https://github.com/harryjms/neewer-homeassistant/releases) page.
+- Otherwise, open the latest **Build Windows bridge exe** run under the repo's
+  **Actions** tab and download the `neewer-bridge-exe` artifact.
+
+**Or build it yourself.** On any machine with Python, from this `windows-bridge`
+folder:
 
 ```powershell
 .\build-exe.ps1
 ```
 
-This produces `dist\neewer-bridge.exe` — a single self-contained file that
-bundles Python, `bleak` and `aiohttp`. Copy that `.exe` to a permanent folder on
-the PC near the light (e.g. `C:\NeewerBridge\`), and put a `config.ini` next to
-it (see step 2). `config.ini` and the `logs\` folder are always read from the
-same folder as the `.exe`.
+Either way you end up with a single self-contained file that bundles Python,
+`bleak` and `aiohttp` (`dist\neewer-bridge.exe` when built locally). Copy that
+`.exe` to a permanent folder on the PC near the light (e.g. `C:\NeewerBridge\`),
+and put a `config.ini` next to it (see step 2). `config.ini` and the `logs\`
+folder are always read from the same folder as the `.exe`.
 
 Wherever the commands below say `python neewer_bridge.py`, use
 `.\neewer-bridge.exe` instead.

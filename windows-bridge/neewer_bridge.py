@@ -204,11 +204,24 @@ class NeewerLight:
             else:
                 await self.set_cct(self.kelvin, self.brightness)
 
+    async def _wake_if_off(self) -> None:
+        """Power the light on if it is in standby.
+
+        The light ignores colour/brightness commands while it is off, so a
+        colour or brightness change made while off must be preceded by a
+        power-on command (otherwise nothing happens).
+        """
+        if not self.is_on:
+            await self._send(power_command(self._address, True))
+            await asyncio.sleep(0.05)
+            self.is_on = True
+
     async def set_cct(self, kelvin: int, brightness: int | None = None) -> None:
         if brightness is None:
             brightness = self.brightness
         brightness = _clamp(int(brightness), 0, 100)
         kelvin = _clamp(int(kelvin), MIN_KELVIN, MAX_KELVIN)
+        await self._wake_if_off()
         await self._send(cct_command(self._address, brightness, kelvin))
         self.mode = MODE_CCT
         self.kelvin = kelvin
@@ -221,6 +234,7 @@ class NeewerLight:
         hue = _clamp(int(hue), 0, 360)
         saturation = _clamp(int(saturation), 0, 100)
         brightness = _clamp(int(brightness), 0, 100)
+        await self._wake_if_off()
         await self._send(hsi_command(self._address, hue, saturation, brightness))
         self.mode = MODE_HSI
         self.hue = hue

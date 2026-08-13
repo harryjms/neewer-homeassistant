@@ -1,23 +1,11 @@
 {
   "domain": "neewer",
   "name": "Neewer Lights",
-  "bluetooth": [
-    {
-      "local_name": "NEEWER*"
-    },
-    {
-      "local_name": "NW-*"
-    },
-    {
-      "local_name": "NWR*"
-    }
-  ],
   "codeowners": ["@harryjms"],
   "config_flow": true,
-  "dependencies": ["bluetooth_adapters"],
   "documentation": "https://github.com/harryjms/neewer-homeassistant",
-  "iot_class": "local_push",
+  "iot_class": "local_polling",
   "issue_tracker": "https://github.com/harryjms/neewer-homeassistant/issues",
-  "requirements": ["bleak-retry-connector>=3.4.0"],
-  "version": "0.1.0"
+  "requirements": [],
+  "version": "0.2.0"
 }

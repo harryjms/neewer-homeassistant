@@ -1,20 +1,21 @@
 {
   "config": {
-    "flow_title": "{name}",
     "step": {
       "user": {
-        "description": "Choose a discovered Neewer light to add.",
+        "title": "Connect to the Neewer bridge",
+        "description": "Enter the address of the Windows PC running the Neewer bridge app.",
         "data": {
-          "address": "Bluetooth device"
+          "host": "Host or IP address",
+          "port": "Port",
+          "api_key": "API key (optional)"
         }
-      },
-      "bluetooth_confirm": {
-        "description": "Do you want to set up {name}?"
       }
     },
+    "error": {
+      "cannot_connect": "Could not reach the Neewer bridge. Check the host, port, and that the bridge app is running."
+    },
     "abort": {
-      "no_devices_found": "No unconfigured Neewer lights were found. Make sure the light is powered on and within range of a Bluetooth adapter.",
-      "already_configured": "This light is already configured."
+      "already_configured": "This Neewer bridge is already configured."
     }
   }
 }

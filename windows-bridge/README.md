@@ -11,12 +11,36 @@ Home Assistant  ──HTTP──▶  Windows PC (this bridge)  ──Bluetooth L
 ## Requirements
 
 - Windows 10/11 with a working Bluetooth adapter that can already see the light.
-- [Python 3.10+](https://www.python.org/downloads/) (tick *"Add python.exe to PATH"* during install).
 - [NSSM](https://nssm.cc/download) (to run it as a service) — unzip and note the path to `nssm.exe`.
+- [Python 3.10+](https://www.python.org/downloads/) — needed to run the script,
+  or to *build* the standalone `.exe`. If you use a prebuilt `.exe`, the PC that
+  runs the light does **not** need Python.
 
-## 1. Install
+You can run the bridge two ways. Pick one:
 
-Open **PowerShell** in this `windows-bridge` folder and install the Python dependencies:
+- **A — Standalone `.exe`** (no Python on the target PC). See step 1A.
+- **B — Python script** (simplest if Python is already installed). See step 1B.
+
+## 1A. Build a standalone exe (optional)
+
+On any machine with Python, from this `windows-bridge` folder:
+
+```powershell
+.\build-exe.ps1
+```
+
+This produces `dist\neewer-bridge.exe` — a single self-contained file that
+bundles Python, `bleak` and `aiohttp`. Copy that `.exe` to a permanent folder on
+the PC near the light (e.g. `C:\NeewerBridge\`), and put a `config.ini` next to
+it (see step 2). `config.ini` and the `logs\` folder are always read from the
+same folder as the `.exe`.
+
+Wherever the commands below say `python neewer_bridge.py`, use
+`.\neewer-bridge.exe` instead.
+
+## 1B. Install from the Python script
+
+Open **PowerShell** in this `windows-bridge` folder and install the dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -74,7 +98,12 @@ Press `Ctrl+C` to stop, then set it up as a service.
 > `-User` / `-Password`.
 
 ```powershell
-# Run PowerShell as Administrator, in this folder:
+# Run PowerShell as Administrator, in this folder.
+
+# From the standalone exe:
+.\install-service.ps1 -Nssm "C:\path\to\nssm.exe" -Exe "C:\NeewerBridge\neewer-bridge.exe" -User ".\YourWindowsUser" -Password "yourpassword"
+
+# ...or from the Python script:
 .\install-service.ps1 -Nssm "C:\path\to\nssm.exe" -User ".\YourWindowsUser" -Password "yourpassword"
 ```
 

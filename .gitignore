@@ -1,3 +1,10 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# PyInstaller
+windows-bridge/build/
+windows-bridge/dist/
+windows-bridge/*.spec
+windows-bridge/logs/
+windows-bridge/config.ini

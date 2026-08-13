@@ -343,14 +343,26 @@ def load_config(path: Path) -> configparser.ConfigParser:
     return config
 
 
+def _app_dir() -> Path:
+    """Return the folder the app lives in.
+
+    When frozen by PyInstaller, ``__file__`` points inside a temporary extract
+    directory, so use the directory of the .exe instead so that config.ini and
+    logs sit next to the executable.
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).parent
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Neewer BLE-to-HTTP bridge")
     parser.add_argument("--scan", action="store_true", help="scan for Neewer lights and exit")
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).with_name("config.ini"),
-        help="path to config.ini (default: next to this script)",
+        default=_app_dir() / "config.ini",
+        help="path to config.ini (default: next to the app)",
     )
     parser.add_argument("--address", help="override the light MAC address")
     args = parser.parse_args()
